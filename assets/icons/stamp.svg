@@ -1,0 +1,18 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 132 132" fill="#ac482a">
+  <defs>
+    <path id="a" d="M20 66a46 46 0 0 1 92 0"/>
+    <path id="b" d="M13 66a53 53 0 0 0 106 0"/>
+    <g id="leaf" stroke="currentColor" stroke-width="1.25" stroke-linejoin="round" stroke-linecap="round" fill="none">
+      <path d="M59 97C42 90 33 73 37 52 M37 59q-8-12 5-21 1 10-5 21ZM38 72q-10-6-10-16 8 3 10 16Zm3 8q-8 2-14-10 9 2 14 10Zm9 11q-15-2-16-9 10 1 16 9Zm-12-19q-1-9 7-14-1 8-7 14Zm6 12q-4-9 1-14 3 9-1 14Z"/>
+    </g>
+  </defs>
+  <circle cx="66" cy="66" r="65" fill="#fff7e9"/>
+  <circle cx="66" cy="66" r="61" fill="none" stroke="#ac482a" stroke-width="1.15"/>
+  <g font-family="Georgia, serif" font-size="12" font-weight="bold" letter-spacing="2.1" text-anchor="middle">
+    <text><textPath href="#a" startOffset="50%">СЕМЕЙНОЕ</textPath></text>
+    <text><textPath href="#b" startOffset="50%">ДЕЛО</textPath></text>
+  </g>
+  <g color="#ac482a"><use href="#leaf"/><use href="#leaf" transform="translate(132) scale(-1 1)"/></g>
+  <circle cx="17" cy="66" r="2"/><circle cx="115" cy="66" r="2"/>
+  <path d="M66 81C59 73 46 66 49 56c3-10 15-6 17 2 4-9 15-12 18-3 4 10-10 17-18 26Z"/>
+</svg>
