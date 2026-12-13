@@ -1,0 +1,15 @@
+# Для запуска на GitLab.com скопируйте этот текст в .gitlab-ci.yml.
+# В общий доступ попадут только файлы из public.
+publish-store:
+  image: alpine:3.22
+  stage: deploy
+  rules:
+    - if: '$CI_COMMIT_BRANCH == $CI_DEFAULT_BRANCH'
+  script:
+    - mkdir -p public
+    - cp -R index.html style.css script.js data.js assets public/
+    - |
+      base="${CI_PAGES_URL%/}"
+      sed -i "s|<!-- PUBLIC_URL -->|<link rel=\"canonical\" href=\"$base/\"><meta property=\"og:url\" content=\"$base/\">|" public/index.html
+      sed -i "s|content=\"assets/images/illustrations/share.jpg\"|content=\"$base/assets/images/illustrations/share.jpg\"|" public/index.html
+  pages: true

@@ -1,0 +1,198 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Домашние полуфабрикаты от Румисы — каталог и заказ</title>
+  <meta name="description" content="Домашние полуфабрикаты от Румисы. Выберите манты, хинкали, пельмени, вареники и другие блюда в каталоге с ценами. Закажите по телефону или через WhatsApp.">
+  <meta name="theme-color" content="#fffaf2">
+  <!-- PUBLIC_URL -->
+  <meta property="og:type" content="website">
+  <meta property="og:locale" content="ru_RU">
+  <meta property="og:site_name" content="Домашние полуфабрикаты от Румисы">
+  <meta property="og:title" content="Домашние полуфабрикаты от Румисы">
+  <meta property="og:description" content="Каталог с ценами для семейного обеда и ужина. Соберите заказ и свяжитесь с Румисой напрямую.">
+  <meta property="og:image" content="assets/images/illustrations/share.jpg">
+  <meta property="og:image:alt" content="Акварельная иллюстрация хинкали">
+  <link rel="icon" href="assets/icons/logo.svg" type="image/svg+xml">
+  <link rel="preload" href="assets/fonts/brygada-1918-cyrillic.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="assets/fonts/onest-cyrillic.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="style.css">
+  <script defer src="data.js"></script>
+  <script defer src="script.js"></script>
+</head>
+<body id="top">
+  <a class="skip" href="#catalog">Перейти к ассортименту</a>
+  <header class="header">
+    <div class="wrap header-inner">
+      <a class="brand" href="#top">
+        <img src="assets/icons/logo.svg" width="52" height="52" alt="">
+        <span><b>от Румисы</b><small>Домашние полуфабрикаты</small><span class="sr-only"> — в начало</span></span>
+      </a>
+      <nav class="main-nav" aria-label="Основное меню">
+        <a href="#catalog">Каталог</a>
+        <a href="#about">О нас</a>
+        <a href="#how">Как заказать</a>
+        <a href="#contacts">Контакты</a>
+      </nav>
+      <div class="header-actions">
+        <a class="phone" data-phone><span data-icon="phone"></span><span data-number></span></a>
+        <button class="btn primary header-order" data-order>Заказать</button>
+        <button class="round fast-contact" data-contact aria-label="Быстрая связь с Румисой" aria-haspopup="dialog"><span data-icon="chat"></span></button>
+        <button class="round cart-toggle" aria-label="Корзина" aria-haspopup="dialog" aria-controls="panel" data-cart>
+          <span data-icon="basket"></span><span id="cart-count">0</span>
+        </button>
+        <button class="round menu-toggle" aria-label="Открыть меню" aria-haspopup="dialog" aria-controls="panel" data-menu><span data-icon="menu"></span></button>
+      </div>
+    </div>
+  </header>
+
+  <main>
+    <section class="hero paper" aria-labelledby="headline">
+      <div class="wrap hero-inner">
+        <div class="hero-copy">
+          <h1 id="headline">Домашние<br>полуфабрикаты<br><span class="signature">от Румисы</span></h1>
+          <p>Любимые блюда для всей семьи. Меньше времени на кухне, больше — с&nbsp;близкими.</p>
+          <div class="hero-actions">
+            <a href="#catalog" class="btn primary">Смотреть ассортимент<span data-icon="down"></span></a>
+            <a class="btn outline" data-wa aria-label="Заказать через WhatsApp"><span data-icon="whatsapp"></span>Заказать</a>
+          </div>
+        </div>
+        <div class="hero-art">
+          <div data-image="hero"></div>
+          <img class="stamp" src="assets/icons/stamp.svg" width="132" height="132" alt="Семейное дело">
+        </div>
+      </div>
+    </section>
+
+    <section class="catalog wrap" id="catalog" aria-labelledby="catalog-title">
+      <div class="catalog-top">
+        <div class="title-line">
+          <h2 id="catalog-title">Наш ассортимент</h2>
+          <span class="result-count" id="results" role="status" aria-atomic="true"></span>
+        </div>
+        <div class="search" role="search">
+          <label for="query"><span data-icon="search"></span><span class="sr-only">Поиск по названию</span></label>
+          <input id="query" type="search" placeholder="Поиск по названию" autocomplete="off" enterkeyhint="search">
+          <button class="round" id="clear-search" aria-label="Очистить поиск" hidden><span data-icon="close"></span></button>
+        </div>
+      </div>
+      <div class="filter-wrap">
+        <button class="scroll-button prev round" aria-label="Прокрутить категории влево" hidden><span data-icon="left"></span></button>
+        <div class="filters" role="group" aria-label="Категории товаров" id="filters"></div>
+        <button class="scroll-button next round" aria-label="Прокрутить категории вправо" hidden><span data-icon="right"></span></button>
+      </div>
+      <div class="empty" id="no-results" hidden>
+        <span data-icon="search"></span>
+        <h3>Ничего не нашлось</h3>
+        <p>Попробуйте другое название или посмотрите весь каталог.</p>
+        <button class="btn outline" id="reset">Сбросить фильтры</button>
+      </div>
+      <div class="grid">
+        <div id="products"></div>
+        <aside class="extra paper" id="extra" aria-labelledby="extra-title" data-reveal>
+          <div data-image="extra"></div>
+          <div>
+            <h3 id="extra-title">Ещё у нас есть готовое тесто</h3>
+            <ul id="extra-kinds"></ul>
+          </div>
+          <button class="btn outline" id="ask-price">Уточнить стоимость<span data-icon="up-right"></span></button>
+        </aside>
+      </div>
+      <p class="art-note" id="art-note">Рисунки показывают примерный вид блюд. Вес и количество указаны в карточках, если известны.</p>
+    </section>
+
+    <section class="why paper" id="why" aria-labelledby="why-title">
+      <div class="wrap" data-reveal>
+        <h2 id="why-title" class="center-title">Почему выбирают нас</h2>
+        <div id="benefits" class="benefits"></div>
+      </div>
+    </section>
+
+    <section class="about wrap section-pad" id="about" aria-labelledby="about-title" data-reveal>
+      <div class="about-image" data-image="kitchen"></div>
+      <div class="about-copy">
+        <h2 id="about-title">О нас</h2>
+        <p>За этими блюдами стоит наша мама, Румиса. Она сама готовит домашние полуфабрикаты и принимает заказы.</p>
+        <p>Нам хочется, чтобы за семейным столом оставалось больше времени друг для друга. Если выбираете, что подать к ужину, напишите Румисе — она подскажет.</p>
+        <a class="text-link" data-wa>Написать Румисе<span data-icon="up-right"></span></a>
+      </div>
+    </section>
+
+    <section class="how wrap" id="how" aria-labelledby="how-title" data-reveal>
+      <h2 id="how-title" class="center-title">Как заказать</h2>
+      <ol class="steps">
+        <li><span data-icon="catalog"></span><h3>Выберите блюда</h3><p>Посмотрите <a href="#catalog">каталог</a> и добавьте в корзину то, что хочется приготовить.</p></li>
+        <li><span data-icon="chat"></span><h3>Отправьте заказ</h3><p>Проверьте количество в <button class="inline" data-cart>корзине</button> и отправьте готовый текст в мессенджере.</p></li>
+        <li><span data-icon="check-circle"></span><h3>Согласуйте детали</h3><p>Обсудите с Румисой ваш заказ, способ оплаты и получение.</p></li>
+      </ol>
+    </section>
+
+    <div class="wrap info section-pad">
+      <section class="delivery" id="delivery" aria-labelledby="delivery-title" data-reveal>
+        <span data-icon="truck"></span>
+        <h2 id="delivery-title">Доставка и самовывоз</h2>
+        <p id="delivery-text"></p>
+        <dl id="delivery-info"></dl>
+        <a class="text-link" data-wa="delivery">Уточнить условия<span data-icon="up-right"></span></a>
+      </section>
+      <section class="contacts paper" id="contacts" aria-labelledby="contact-title" data-reveal>
+        <h2 id="contact-title">Контакты</h2>
+        <p>Домашние полуфабрикаты от Румисы</p>
+        <a class="contact-number" data-phone data-number></a>
+        <div class="contact-buttons">
+          <a class="btn primary" data-phone><span data-icon="phone"></span>Позвонить</a>
+          <a class="btn outline" data-wa><span data-icon="whatsapp"></span>WhatsApp</a>
+          <a class="btn outline" data-tg hidden><span data-icon="telegram"></span>Telegram</a>
+        </div>
+      </section>
+    </div>
+  </main>
+  <footer>
+    <div class="wrap">
+      <div class="footer-top">
+        <a class="brand" href="#top">
+          <img src="assets/icons/logo.svg" width="48" height="48" alt="" loading="lazy">
+          <span><b>от Румисы</b><small>Домашние полуфабрикаты</small><span class="sr-only"> — в начало</span></span>
+        </a>
+        <nav class="footer-nav" aria-label="Меню в подвале">
+          <a href="#catalog">Каталог</a><a href="#about">О нас</a><a href="#how">Как заказать</a><a href="#delivery">Доставка</a><a href="#contacts">Контакты</a>
+        </nav>
+        <div class="footer-actions">
+          <a class="phone" data-phone><span data-icon="phone"></span><span data-number></span></a>
+          <a class="round" data-wa aria-label="Написать в WhatsApp"><span data-icon="whatsapp"></span></a>
+          <a class="round" data-tg aria-label="Написать в Telegram" hidden><span data-icon="telegram"></span></a>
+        </div>
+      </div>
+      <p id="seller" hidden></p>
+      <div class="footer-bottom">
+        <small>© <span id="year"></span> Домашние полуфабрикаты от Румисы</small>
+        <a href="#top">Наверх<span data-icon="up"></span></a>
+      </div>
+    </div>
+  </footer>
+
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
+
+  <dialog id="panel" aria-labelledby="panel-title">
+    <div class="panel-layout">
+      <div class="panel-head">
+        <button class="round" data-back aria-label="Вернуться в корзину" hidden><span data-icon="left"></span></button>
+        <h2 id="panel-title" tabindex="-1"></h2>
+        <button class="round" data-close aria-label="Закрыть"><span data-icon="close"></span></button>
+      </div>
+      <div id="panel-body"></div>
+      <div id="panel-foot" hidden></div>
+    </div>
+  </dialog>
+
+  <template id="mobile-nav">
+    <nav class="mobile-nav" aria-label="Мобильное меню">
+      <button class="btn primary" data-order>Заказать</button>
+      <a href="#catalog">Каталог</a><a href="#why">Почему выбирают нас</a><a href="#about">О нас</a>
+      <a href="#how">Как заказать</a><a href="#delivery">Доставка и самовывоз</a><a href="#contacts">Контакты</a>
+    </nav>
+  </template>
+  <noscript>Включите JavaScript в браузере, чтобы увидеть товары и оформить заказ.</noscript>
+</body>
+</html>
