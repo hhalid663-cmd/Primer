@@ -516,7 +516,6 @@ footer { border-top: 1px solid var(--line); background: #fcf6ee; }
 .total { font-size: 19px; font-weight: 550; margin-bottom: 6px; }
 .total strong { font-size: 22px; }
 .message-label { font: 600 16px/1.3 Onest, sans-serif; margin: 2px 0 12px; }
-.order-row + .message-label { margin-top: 20px; }
 .message {
   border: 1px solid var(--line);
   border-radius: 15px;
@@ -531,6 +530,97 @@ footer { border-top: 1px solid var(--line); background: #fcf6ee; }
 .hint, .copy-status { margin-top: 16px; color: var(--muted); font-size: 14px; }
 .copy-status { margin: 0; text-align: center; }
 .copy-status:empty { display: none; }
+
+/* Получение заказа */
+.receipt, .address-block { margin: 0; padding: 0; border: 0; min-width: 0; }
+.order-row + .receipt { margin-top: 20px; }
+@media (max-width: 370px) {
+  #panel[data-view="checkout"] #panel-title { font-size: clamp(20px, 10vw - 12px, 25px); }
+}
+.receipt legend { padding: 0; margin-bottom: 12px; font-size: 17px; font-weight: 600; }
+.methods, .street-row, .apartment-row { display: grid; gap: 10px; }
+.methods { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.methods label { position: relative; }
+.methods input { position: absolute; inset: 0; margin: 0; width: 100%; height: 100%; opacity: 0; cursor: pointer; }
+.methods label > span {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: clamp(5px, 1.8vw, 9px);
+  min-height: 53px;
+  padding: 8px 4px;
+  border-radius: 15px;
+  border: 1px solid var(--line);
+  background: white;
+  font-size: clamp(14px, 3.9vw, 16px);
+  font-weight: 550;
+  transition: color .18s, background-color .18s, border-color .18s, box-shadow .18s;
+}
+.methods .icon { color: var(--accent); width: 23px; height: 23px; }
+.methods input:checked + span {
+  background: var(--peach);
+  color: var(--dark-accent);
+  border-color: var(--accent);
+  box-shadow: inset 0 0 0 .5px var(--accent);
+}
+.methods input:focus-visible + span { outline: 3px solid #925128; outline-offset: 3px; }
+#method-hint { font-size: 14px; line-height: 1.45; text-wrap: pretty; }
+#method-hint:not(:empty) { margin-top: 12px; }
+.address-block {
+  display: grid;
+  grid-template-rows: 1fr;
+  transition: grid-template-rows .24s ease, opacity .2s, visibility .24s;
+}
+.address-block:disabled { grid-template-rows: 0fr; visibility: hidden; opacity: 0; }
+.address-block > div { min-height: 0; overflow: hidden; }
+.address-fields { display: grid; gap: 12px; padding: 16px 0 1px; }
+.street-row { grid-template-columns: 2fr 1fr; }
+.apartment-row { grid-template-columns: 2fr 3fr; }
+.address-fields label { min-width: 0; font-size: 14px; font-weight: 530; }
+.address-fields span, .required-note span { color: var(--accent); }
+.address-fields .optional, .required-note { color: var(--muted); font-weight: 400; font-size: 13px; }
+.address-fields input, .address-fields textarea {
+  display: block;
+  width: 100%;
+  margin: 5px 0 0;
+  padding: 10px 12px;
+  border-radius: 12px;
+  border: 1px solid #cbb8a7;
+  background: white;
+  color: var(--ink);
+  font: 400 16px/1.35 Onest, Arial, sans-serif;
+  min-height: 46px;
+  scroll-margin-block: 36px;
+  transition: border-color .18s, box-shadow .18s;
+}
+.address-fields textarea { resize: vertical; }
+.address-fields [aria-invalid] { border-color: var(--dark-accent); }
+.address-fields :is(input, textarea):focus {
+  outline: 0;
+  border-color: var(--accent);
+  box-shadow: inset 0 0 0 1px var(--accent);
+}
+.field-error { display: block; color: var(--dark-accent); font-size: 13px; margin-top: 5px; }
+.order-preview { margin-top: 22px; }
+.order-preview .message { overflow-wrap: anywhere; }
+.order-actions { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-evenly; column-gap: 8px; }
+.order-actions button, .order-actions a {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  min-height: 44px;
+  color: var(--dark-accent);
+  font-size: clamp(13px, 3.6vw, 15px);
+  font-weight: 550;
+}
+.order-actions .icon { width: 17px; height: 17px; }
+#panel:is([data-view="quick"], [data-view="checkout"]) #panel-foot { gap: 6px; padding-block: 12px calc(5px + env(safe-area-inset-bottom)); }
+#panel[data-view="quick"] .order-data h3 { padding-right: 0; }
+@media (hover: hover) {
+  .methods input:hover + span { border-color: var(--accent); }
+  .order-actions > :hover { text-decoration: underline; text-underline-offset: 4px; }
+}
 
 /* Планшеты и большие экраны */
 @media (max-width: 359px) {

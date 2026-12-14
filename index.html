@@ -11,7 +11,7 @@
   <meta property="og:locale" content="ru_RU">
   <meta property="og:site_name" content="Домашние полуфабрикаты от Румисы">
   <meta property="og:title" content="Домашние полуфабрикаты от Румисы">
-  <meta property="og:description" content="Каталог с ценами для семейного обеда и ужина. Соберите заказ и свяжитесь с Румисой напрямую.">
+  <meta property="og:description" content="Каталог с ценами для семейного обеда и ужина. Выберите доставку или самовывоз и отправьте заказ в мессенджере.">
   <meta property="og:image" content="assets/images/illustrations/share.jpg">
   <meta property="og:image:alt" content="Акварельная иллюстрация хинкали">
   <link rel="icon" href="assets/icons/logo.svg" type="image/svg+xml">
@@ -113,8 +113,7 @@
       <div class="about-image" data-image="kitchen"></div>
       <div class="about-copy">
         <h2 id="about-title">О нас</h2>
-        <p>За этими блюдами стоит наша мама, Румиса. Она сама готовит домашние полуфабрикаты и принимает заказы.</p>
-        <p>Нам хочется, чтобы за семейным столом оставалось больше времени друг для друга. Если выбираете, что подать к ужину, напишите Румисе — она подскажет.</p>
+        <p>Домашние полуфабрикаты от Румисы — любимые блюда для вашего стола. В нашем ассортименте представлены манты, пельмени, вареники, национальные блюда, мясные полуфабрикаты и различные виды готового теста. Выбирайте то, что любите, и экономьте время на приготовлении еды.</p>
         <a class="text-link" data-wa>Написать Румисе<span data-icon="up-right"></span></a>
       </div>
     </section>
@@ -123,8 +122,8 @@
       <h2 id="how-title" class="center-title">Как заказать</h2>
       <ol class="steps">
         <li><span data-icon="catalog"></span><h3>Выберите блюда</h3><p>Посмотрите <a href="#catalog">каталог</a> и добавьте в корзину то, что хочется приготовить.</p></li>
-        <li><span data-icon="chat"></span><h3>Отправьте заказ</h3><p>Проверьте количество в <button class="inline" data-cart>корзине</button> и отправьте готовый текст в мессенджере.</p></li>
-        <li><span data-icon="check-circle"></span><h3>Согласуйте детали</h3><p>Обсудите с Румисой ваш заказ, способ оплаты и получение.</p></li>
+        <li><span data-icon="chat"></span><h3>Отправьте заказ</h3><p>Проверьте количество в <button class="inline" data-cart>корзине</button>, выберите доставку или самовывоз и отправьте заказ в мессенджере.</p></li>
+        <li><span data-icon="check-circle"></span><h3>Согласуйте детали</h3><p>Уточните способ оплаты и условия получения заказа.</p></li>
       </ol>
     </section>
 
@@ -185,6 +184,56 @@
       <div id="panel-foot" hidden></div>
     </div>
   </dialog>
+
+  <template id="receipt-options">
+    <fieldset class="receipt">
+      <legend>Способ получения</legend>
+      <div class="methods">
+        <label>
+          <input type="radio" name="method" value="delivery" aria-describedby="method-hint method-error" required>
+          <span><span data-icon="truck"></span>Доставка</span>
+        </label>
+        <label>
+          <input type="radio" name="method" value="pickup" aria-describedby="method-hint method-error" required>
+          <span><span data-icon="pin"></span>Самовывоз</span>
+        </label>
+      </div>
+      <p class="field-error" id="method-error" hidden>Выберите доставку или самовывоз.</p>
+      <p id="method-hint" aria-live="polite"></p>
+    </fieldset>
+    <fieldset class="address-block" aria-label="Адрес доставки" disabled>
+      <div>
+        <div class="address-fields" spellcheck="false">
+          <label>Населённый пункт <span aria-hidden="true">*</span>
+            <input name="city" required autocomplete="address-level2" enterkeyhint="next" aria-describedby="city-error">
+            <small class="field-error" id="city-error" hidden>Укажите населённый пункт.</small>
+          </label>
+          <div class="street-row">
+            <label>Улица <span aria-hidden="true">*</span>
+              <input name="street" required autocomplete="off" enterkeyhint="next" aria-describedby="street-error">
+              <small class="field-error" id="street-error" hidden>Укажите улицу.</small>
+            </label>
+            <label>Дом <span aria-hidden="true">*</span>
+              <input name="house" aria-label="Номер дома" required autocomplete="off" enterkeyhint="next" aria-describedby="house-error">
+              <small class="field-error" id="house-error" hidden>Укажите дом.</small>
+            </label>
+          </div>
+          <div class="apartment-row">
+            <label>Квартира
+              <input name="apartment" aria-label="Номер квартиры" autocomplete="off" enterkeyhint="next">
+            </label>
+            <label>Подъезд и этаж
+              <input name="entrance" autocomplete="off" enterkeyhint="next">
+            </label>
+          </div>
+          <label>Комментарий <span class="optional">к заказу или доставке</span>
+            <textarea name="comment" rows="2" autocomplete="off"></textarea>
+          </label>
+          <p class="required-note"><span aria-hidden="true">*</span> Обязательные поля</p>
+        </div>
+      </div>
+    </fieldset>
+  </template>
 
   <template id="mobile-nav">
     <nav class="mobile-nav" aria-label="Мобильное меню">
