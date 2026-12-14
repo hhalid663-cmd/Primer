@@ -35,12 +35,16 @@
     heart: '<path d="M12 21C9 18 2 13.3 2 8a5.4 5.4 0 0 1 10-2.5A5.4 5.4 0 0 1 22 8c0 5.3-7 10-10 13Z"/><path d="M5.5 8A2 2 0 0 1 7 6.2"/>',
     cloche: '<path d="M1.5 18h21M4 21h16M3 18a9 9 0 0 1 18 0M12 9V6m-2 0h4M7 15c.4-1 1.2-1.9 2-2.3M5 7C3 5 6 4 5 2m14 5c-2-2 1-3 0-5"/>',
     clock: '<circle cx="12" cy="12" r="9.5"/><path d="M12 6v6l4 2.5"/>',
+    pin: '<path d="M20 10c0 5-8 12-8 12S4 15 4 10a8 8 0 0 1 16 0Z"/><circle cx="12" cy="10" r="2.8"/>',
     truck: '<path d="M2 17V5h12v12H9m5-9h4l4 6v3h-2m-6 0h1m-13 0h2"/><circle cx="6.5" cy="17.5" r="2.5"/><circle cx="17.5" cy="17.5" r="2.5"/><path d="M3 9h7m-7 4h4"/>',
   };
   function icon(name) {
     return `<svg class="icon" aria-hidden="true" focusable="false" viewBox="0 0 24 24">${shapes[name] || shapes.heart}</svg>`;
   }
-  $$("[data-icon]").forEach(node => { node.outerHTML = icon(node.dataset.icon); });
+  const receiptTemplate = $("#receipt-options");
+  for (const root of [document, receiptTemplate.content]) {
+    $$("[data-icon]", root).forEach(node => { node.outerHTML = icon(node.dataset.icon); });
+  }
 
   // При ошибке загрузки фото сначала показываем рисунок, затем запасной знак.
   function picture(item, eager = false) {
@@ -134,12 +138,34 @@
   function total(items) {
     return [...items].reduce((sum, [id, count]) => sum + byId.get(id).price * count, 0);
   }
-  function messageFor(items) {
-    const lines = [...items].map(([id, count]) => {
+  function productLines(items) {
+    return [...items].map(([id, count]) => {
       const { name, unit, price } = byId.get(id);
-      return `${name}${unit ? ", " + unit : ""} — ${positionCount(count)} — ${rubles(price * count)}.`;
-    });
-    return `${greeting}\n\n${lines.join("\n")}\n\nОбщая стоимость: ${rubles(total(items))}.\n\nПодскажите, пожалуйста, когда можно получить заказ?`;
+      return `${name}${unit ? ", " + unit : ""} × ${count} — ${rubles(price * count)}.`;
+    }).join("\n");
+  }
+  function messageFor(items, method, address) {
+    const isDelivery = method === "delivery";
+    const blocks = [
+      "Здравствуйте! Хочу оформить заказ.",
+      productLines(items),
+      `Общая стоимость товаров: ${rubles(total(items))}.`,
+      `Способ получения: ${isDelivery ? "доставка" : "самовывоз"}.`,
+    ];
+    if (isDelivery) {
+      const { city, street, house, apartment, entrance, comment } = address;
+      const parts = [city, street, "д. " + house];
+      if (apartment) parts.push("кв. " + apartment);
+      const sentence = text => /[.!?…]$/u.test(text) ? text : text + ".";
+      let line = sentence("Адрес: " + parts.join(", "));
+      if (entrance) line += "\n" + sentence("Подъезд и этаж: " + entrance);
+      blocks.push(line);
+      if (comment) blocks.push(sentence("Комментарий: " + comment));
+    }
+    blocks.push(isDelivery
+      ? "Подскажите, пожалуйста, стоимость доставки и когда можно получить заказ?"
+      : "Подскажите, пожалуйста, адрес и время получения заказа.");
+    return blocks.join("\n\n");
   }
 
   let toastTimer;
@@ -166,7 +192,6 @@
     const count = [...cart.values()].reduce((sum, n) => sum + n, 0);
     $("#cart-count").textContent = count;
     $(".cart-toggle").setAttribute("aria-label", "Корзина, " + positionCount(count));
-    $(".hero-actions [data-wa]").href = whatsapp(count ? messageFor(cart) : greeting);
     $$(".purchase").forEach(node => {
       const product = byId.get(Number(node.dataset.id));
       if (node.dataset.count !== String(cart.get(product.id) || 0)) {
@@ -280,11 +305,14 @@
       panel.showModal();
       document.documentElement.classList.add("locked");
     }
+    $(".panel-layout").scrollTop = 0;
     body.scrollTop = 0;
     focusQuietly(heading);
   }
   function closePanel() {
     panel.close();
+    // Адрес и комментарий живут только в открытой панели.
+    if ($(".receipt", body)) body.replaceChildren();
     document.documentElement.classList.remove("locked");
   }
   panel.addEventListener("cancel", event => {
@@ -343,19 +371,110 @@
       ${order ? `<button class="btn outline" data-copy>${icon("copy")}Скопировать текст</button>` : ""}
       <a class="phone" href="${phoneHref}">${icon("phone")}${escape(contacts.phone)}</a>`;
   }
-  function showMessage(view, text, summary = "") {
-    const titles = { quick: "Быстрый заказ", checkout: "Оформление заказа", price: "Стоимость теста" };
-    show(view, titles[view], `
-      ${summary}
+  function showPrice() {
+    const text = "Здравствуйте! Подскажите, пожалуйста, сколько стоит готовое тесто?\n\n" + extraDough.join("\n");
+    show("price", "Стоимость теста", `
       <h3 class="message-label">Текст сообщения</h3>
-      <div class="message" tabindex="0" role="region" aria-label="Текст сообщения">${escape(text).replace(/\d[\d ]* ₽/g, '<span class="amount">$&</span>')}</div>
-      <p class="hint">${view === "price" ? "Отправьте вопрос в мессенджере или позвоните Румисе." : "Отправьте сообщение в мессенджере. Заказ подтвердит Румиса при общении с вами."}</p>`,
+      <div class="message" tabindex="0" role="region" aria-label="Текст сообщения">${escape(text)}</div>
+      <p class="hint">Отправьте вопрос в мессенджере или позвоните Румисе.</p>`,
     `<div class="copy-status" role="status"></div>${messengerLinks(text, true)}`);
   }
-  function showQuick() {
-    showMessage("quick", messageFor(new Map([[quickItem.id, quickCount]])), orderRow(quickItem, quickCount, true));
-    fillThumbs();
+
+  function showCheckout(quick = false) {
+    show(quick ? "quick" : "checkout", quick ? "Быстрый заказ" : "Оформление заказа", `
+      ${quick ? orderRow(quickItem, quickCount, true) : ""}
+      ${receiptTemplate.innerHTML}
+      <div class="order-preview">
+        <h3 class="message-label" id="preview-title"></h3>
+        <div class="message" tabindex="0" role="region" aria-labelledby="preview-title"></div>
+        <p class="hint">Отправьте сообщение в мессенджере. Заказ подтверждается в переписке.</p>
+      </div>`,
+    `<div class="total" aria-live="polite">Сумма товаров<strong></strong></div>
+      <button class="btn primary" data-send="whatsapp">${icon("whatsapp")}Отправить в WhatsApp</button>
+      ${telegram ? `<button class="btn outline" data-send="telegram">${icon("telegram")}Отправить в Telegram</button>` : ""}
+      <div class="order-actions">
+        <button data-copy>${icon("copy")}Скопировать текст</button>
+        <a href="${phoneHref}">${icon("phone")}${escape(contacts.phone)}</a>
+      </div>
+      <div class="copy-status" role="status"></div>`);
+    if (quick) fillThumbs();
+    updateOrder();
   }
+
+  // Быстрый заказ и корзина используют одни поля, проверку и текст сообщения.
+  function updateOrder(submitting = false) {
+    const quick = panel.dataset.view === "quick";
+    const items = quick ? new Map([[quickItem.id, quickCount]]) : cart;
+    const method = $('[name="method"]:checked', body)?.value;
+    const deliverySelected = method === "delivery";
+    const addressBlock = $(".address-block", body);
+    addressBlock.disabled = !deliverySelected;
+    const hint = deliverySelected ? "Стоимость и время доставки согласовываются при подтверждении заказа."
+      : method ? "Адрес и время самовывоза уточняются при подтверждении заказа." : "";
+    if ($("#method-hint").textContent !== hint) $("#method-hint").textContent = hint;
+
+    let missing = null;
+    const address = {};
+    function validate(field, empty) {
+      if (empty && !missing) missing = field;
+      const invalid = empty && (submitting || field.hasAttribute("aria-invalid"));
+      $("#" + field.name + "-error").hidden = !invalid;
+      if (invalid) field.setAttribute("aria-invalid", "true");
+      else field.removeAttribute("aria-invalid");
+    }
+    validate($('[name="method"]', body), !method);
+    $$("input, textarea", addressBlock).forEach(field => {
+      const value = deliverySelected ? field.value.trim() : "";
+      if (field.required) validate(field, deliverySelected && !value);
+      if (value) address[field.name] = value;
+    });
+
+    const text = missing ? "" : messageFor(items, method, address);
+    const amount = $(".total strong", foot);
+    const price = rubles(total(items));
+    if (amount.textContent !== price) amount.textContent = price;
+    $(".copy-status", foot).textContent = "";
+    $(".order-preview", body).hidden = quick && !text;
+    $(".order-preview .hint", body).hidden = !text;
+    $("#preview-title").textContent = text ? "Текст сообщения" : "Ваш заказ";
+    const preview = $(".message", body);
+    const content = text || productLines(items);
+    if (preview.textContent !== content) {
+      preview.innerHTML = escape(content).replace(/\b\d{1,3}(?: \d{3})* ₽/g, '<span class="amount">$&</span>');
+    }
+    if (submitting && missing) {
+      focusQuietly(missing);
+      missing.scrollIntoView({ block: "center", behavior: "instant" });
+    }
+    return text;
+  }
+
+  body.addEventListener("change", event => {
+    if (event.target.matches('[name="method"]')) updateOrder();
+  });
+  body.addEventListener("input", event => {
+    if (event.target.closest(".address-fields")) updateOrder();
+  });
+  body.addEventListener("keydown", event => {
+    if (event.key !== "Enter" || event.isComposing || !event.target.matches(".address-fields input")) return;
+    event.preventDefault();
+    const controls = $$(".address-fields input, .address-fields textarea", body);
+    controls[controls.indexOf(event.target) + 1]?.focus();
+  });
+  // Ссылка с данными покупателя создаётся только при нажатии на выбранный мессенджер.
+  function sendOrder(channel) {
+    const text = updateOrder(true);
+    if (!text) return;
+    const link = channel === "telegram" ? telegram + "?text=" + encodeURIComponent(text) : whatsapp(text);
+    window.open(link, "_blank", "noopener,noreferrer");
+  }
+
+  $(".hero-actions [data-wa]").addEventListener("click", event => {
+    if (!cart.size) return;
+    event.preventDefault();
+    showCheckout();
+  });
+
   async function copyMessage() {
     const target = $(".message", body);
     const status = $(".copy-status", foot);
@@ -373,6 +492,7 @@
       let copied = false;
       try { copied = document.execCommand("copy"); } catch { /* Можно скопировать вручную. */ }
       if (copied) selection.removeAllRanges();
+      else target.scrollIntoView({ block: "nearest" });
       status.textContent = copied ? "Текст скопирован" : "Скопируйте выделенный текст вручную";
     }
   }
@@ -390,9 +510,11 @@
     const direction = `[data-change="${delta}"]`;
     if (step?.hasAttribute("data-quick-count")) {
       quickCount = Math.max(1, quickCount + delta);
-      showQuick();
-      const control = $(direction, body);
-      focusQuietly(control.disabled ? $('[data-change="1"]', body) : control);
+      $("output", step).textContent = quickCount;
+      $(".row-total strong", body).textContent = rubles(quickItem.price * quickCount);
+      $('[data-change="-1"]', step).disabled = quickCount === 1;
+      if (button.disabled) focusQuietly($('[data-change="1"]', step));
+      updateOrder();
       return;
     }
     const amount = button.hasAttribute("data-delete") ? 0 : (cart.get(id) || 0) + delta;
@@ -436,15 +558,15 @@
       cart.clear();
       saveCart();
       showCart();
-    } else if ("checkout" in action) showMessage("checkout", messageFor(cart));
+    } else if ("checkout" in action) showCheckout();
     else if ("quick" in action) {
       quickItem = byId.get(Number(action.quick));
       quickCount = 1;
-      showQuick();
-    } else if ("copy" in action) copyMessage();
-    else if (button.id === "ask-price") {
-      showMessage("price", "Здравствуйте! Подскажите, пожалуйста, сколько стоит готовое тесто?\n\n" + extraDough.join("\n"));
-    }
+      showCheckout(true);
+    } else if ("send" in action) sendOrder(action.send);
+    else if ("copy" in action) {
+      if (panel.dataset.view === "price" || updateOrder(true)) copyMessage();
+    } else if (button.id === "ask-price") showPrice();
   });
 
   window.addEventListener("storage", event => {
