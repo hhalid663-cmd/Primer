@@ -232,6 +232,7 @@
       <div class="card-art"></div>
       <div class="card-copy">
         <h3>${escape(name)}</h3>
+        ${product.note ? `<p class="card-note">${escape(product.note)}</p>` : ""}
         <div class="card-meta"><strong>${rubles(price)}</strong>${unit ? `<span>${escape(unit)}</span>` : ""}</div>
         <div class="purchase" data-id="${id}" data-count="${cart.get(id) || 0}">${addControl(product)}</div>
         <button class="quick-link" data-quick="${id}" aria-label="Быстрый заказ — ${escape(name)}">Быстрый заказ${icon("up-right")}</button>

@@ -64,7 +64,8 @@ const shopData = {
 
     { id: 14, category: "meat", name: "Голубцы", unit: "1 кг", price: 900, art: "14.webp", photo: "" },
     { id: 15, category: "meat", name: "Котлеты куриные", unit: "1 кг (10 шт)", price: 900, art: "15.webp", photo: "" },
-    { id: 16, category: "meat", name: "Котлеты говяжие", unit: "1 кг (9 шт)", price: 900, art: "16.webp", photo: "" },
+    { id: 16, category: "meat", name: "Котлеты говяжие", unit: "1 кг (9 шт)", price: 1000, art: "16.webp", photo: "" },
+    { id: 34, category: "meat", name: "Фрикадельки", unit: "1 кг", note: "26 шт. в 1 кг", price: 1000, art: "meatballs.webp", photo: "" },
     { id: 17, category: "meat", name: "Тефтели", unit: "1 кг (10 шт)", price: 1000, art: "17.webp", photo: "" },
     { id: 18, category: "meat", name: "Рулеты в тесте", unit: "1 кг (6 шт.)", price: 600, art: "18.webp", photo: "" },
     { id: 19, category: "meat", name: "Киевские котлеты", unit: "1 кг", price: 1400, art: "19.webp", photo: "" },
