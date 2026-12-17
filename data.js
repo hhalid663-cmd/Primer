@@ -51,7 +51,7 @@ const shopData = {
     { id: 2, category: "manti", name: "Манты розы", unit: "1 кг", price: 600, art: "02.webp", photo: "" },
     { id: 3, category: "manti", name: "Узбекские манты", unit: "1 кг", price: 550, art: "03.webp", photo: "" },
     { id: 5, category: "manti", name: "Открытые хинкали", unit: "1 кг", price: 600, art: "05.webp", photo: "" },
-    { id: 6, category: "manti", name: "Грузинские хинкали", unit: "", price: 600, art: "06.webp", photo: "" },
+    { id: 6, category: "manti", name: "Грузинские хинкали", unit: "1 кг", price: 600, art: "06.webp", photo: "" },
 
     { id: 7, category: "pelmeni", name: "Пельмени", unit: "1 кг", price: 400, art: "07.webp", photo: "" },
     { id: 8, category: "pelmeni", name: "Мини пельмени", unit: "1 кг", price: 450, art: "08.webp", photo: "" },
@@ -64,7 +64,8 @@ const shopData = {
 
     { id: 14, category: "meat", name: "Голубцы", unit: "1 кг", price: 900, art: "14.webp", photo: "" },
     { id: 15, category: "meat", name: "Котлеты куриные", unit: "1 кг (10 шт)", price: 900, art: "15.webp", photo: "" },
-    { id: 16, category: "meat", name: "Котлеты говяжие", unit: "1 кг (9 шт)", price: 900, art: "16.webp", photo: "" },
+    { id: 16, category: "meat", name: "Котлеты говяжие", unit: "1 кг (9 шт)", price: 1000, art: "16.webp", photo: "" },
+    { id: 34, category: "meat", name: "Фрикадельки", unit: "1 кг", note: "26 шт. в 1 кг", price: 1000, art: "meatballs.webp", photo: "" },
     { id: 17, category: "meat", name: "Тефтели", unit: "1 кг (10 шт)", price: 1000, art: "17.webp", photo: "" },
     { id: 18, category: "meat", name: "Рулеты в тесте", unit: "1 кг (6 шт.)", price: 600, art: "18.webp", photo: "" },
     { id: 19, category: "meat", name: "Киевские котлеты", unit: "1 кг", price: 1400, art: "19.webp", photo: "" },
