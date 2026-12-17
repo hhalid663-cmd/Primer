@@ -123,7 +123,7 @@
       <ol class="steps">
         <li><span data-icon="catalog"></span><h3>Выберите блюда</h3><p>Посмотрите <a href="#catalog">каталог</a> и добавьте в корзину то, что хочется приготовить.</p></li>
         <li><span data-icon="chat"></span><h3>Отправьте заказ</h3><p>Проверьте количество в <button class="inline" data-cart>корзине</button>, выберите доставку или самовывоз и отправьте заказ в мессенджере.</p></li>
-        <li><span data-icon="check-circle"></span><h3>Согласуйте детали</h3><p>Уточните способ оплаты и условия получения заказа.</p></li>
+        <li><span data-icon="check-circle"></span><h3>Согласуйте детали</h3><p>Уточните условия получения заказа. Оплатите его при получении наличными или картой.</p></li>
       </ol>
     </section>
 
@@ -232,6 +232,30 @@
           <p class="required-note"><span aria-hidden="true">*</span> Обязательные поля</p>
         </div>
       </div>
+    </fieldset>
+    <div class="customer-phone">
+      <label for="customer-phone">Ваш номер телефона</label>
+      <div class="phone-input">
+        <span data-icon="phone"></span>
+        <input id="customer-phone" name="phone" type="tel" inputmode="tel" autocomplete="tel"
+               enterkeyhint="done" placeholder="+7 900 123-45-67" aria-describedby="phone-error" required>
+      </div>
+      <p class="field-error" id="phone-error" role="alert" hidden>Введите 11 цифр, начиная с +7 или 8. Например, +7 900 123-45-67.</p>
+    </div>
+    <fieldset class="receipt payment">
+      <legend>Как вам удобно оплатить заказ?</legend>
+      <div class="methods">
+        <label>
+          <input type="radio" name="payment" value="Наличными" aria-describedby="payment-hint payment-error" required>
+          <span><span data-icon="cash"></span>Наличными</span>
+        </label>
+        <label>
+          <input type="radio" name="payment" value="Картой" aria-describedby="payment-hint payment-error" required>
+          <span><span data-icon="card"></span>Картой</span>
+        </label>
+      </div>
+      <p class="field-error" id="payment-error" hidden>Выберите способ оплаты.</p>
+      <p id="payment-hint">Оплата при получении. Реквизиты карты не нужны.</p>
     </fieldset>
   </template>
 
