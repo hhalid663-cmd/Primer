@@ -51,7 +51,7 @@ const shopData = {
     { id: 2, category: "manti", name: "Манты розы", unit: "1 кг", price: 600, art: "02.webp", photo: "" },
     { id: 3, category: "manti", name: "Узбекские манты", unit: "1 кг", price: 550, art: "03.webp", photo: "" },
     { id: 5, category: "manti", name: "Открытые хинкали", unit: "1 кг", price: 600, art: "05.webp", photo: "" },
-    { id: 6, category: "manti", name: "Грузинские хинкали", unit: "", price: 600, art: "06.webp", photo: "" },
+    { id: 6, category: "manti", name: "Грузинские хинкали", unit: "1 кг", price: 600, art: "06.webp", photo: "" },
 
     { id: 7, category: "pelmeni", name: "Пельмени", unit: "1 кг", price: 400, art: "07.webp", photo: "" },
     { id: 8, category: "pelmeni", name: "Мини пельмени", unit: "1 кг", price: 450, art: "08.webp", photo: "" },
