@@ -36,6 +36,8 @@
     cloche: '<path d="M1.5 18h21M4 21h16M3 18a9 9 0 0 1 18 0M12 9V6m-2 0h4M7 15c.4-1 1.2-1.9 2-2.3M5 7C3 5 6 4 5 2m14 5c-2-2 1-3 0-5"/>',
     clock: '<circle cx="12" cy="12" r="9.5"/><path d="M12 6v6l4 2.5"/>',
     pin: '<path d="M20 10c0 5-8 12-8 12S4 15 4 10a8 8 0 0 1 16 0Z"/><circle cx="12" cy="10" r="2.8"/>',
+    cash: '<rect x="2" y="5" width="20" height="14" rx="2"/><circle cx="12" cy="12" r="3.1"/><path d="M6 12h.1m11.8 0h.1"/>',
+    card: '<rect x="2" y="4.5" width="20" height="15" rx="2.5"/><path d="M2 9.5h20M6 15h4"/>',
     truck: '<path d="M2 17V5h12v12H9m5-9h4l4 6v3h-2m-6 0h1m-13 0h2"/><circle cx="6.5" cy="17.5" r="2.5"/><circle cx="17.5" cy="17.5" r="2.5"/><path d="M3 9h7m-7 4h4"/>',
   };
   function icon(name) {
@@ -144,7 +146,15 @@
       return `${name}${unit ? ", " + unit : ""} × ${count} — ${rubles(price * count)}.`;
     }).join("\n");
   }
-  function messageFor(items, method, address) {
+  function formatRussianPhone(value) {
+    const compact = value.replace(/\s/g, "").replace(/[‐‑‒–—−]/g, "-");
+    // Проверяем запись до удаления разделителей, чтобы не пропустить буквы и лишние знаки.
+    if (!/^(?:\+7|8)-?(?:\(\d{3,5}\)-?)?\d(?:-?\d)*$/.test(compact)) return "";
+    const digits = compact.replace(/\D/g, "");
+    const parts = digits.match(/^[78]([3489]\d{2})(\d{3})(\d{2})(\d{2})$/);
+    return parts ? `+7 ${parts[1]} ${parts[2]}-${parts[3]}-${parts[4]}` : "";
+  }
+  function messageFor(items, { method, address, phone, payment }) {
     const isDelivery = method === "delivery";
     const blocks = [
       "Здравствуйте! Хочу оформить заказ.",
@@ -162,6 +172,7 @@
       blocks.push(line);
       if (comment) blocks.push(sentence("Комментарий: " + comment));
     }
+    blocks.push(`Телефон: ${phone}\nСпособ оплаты: ${payment}`);
     blocks.push(isDelivery
       ? "Подскажите, пожалуйста, стоимость доставки и когда можно получить заказ?"
       : "Подскажите, пожалуйста, адрес и время получения заказа.");
@@ -311,7 +322,7 @@
   }
   function closePanel() {
     panel.close();
-    // Адрес и комментарий живут только в открытой панели.
+    // Данные покупателя остаются только в открытой форме.
     if ($(".receipt", body)) body.replaceChildren();
     document.documentElement.classList.remove("locked");
   }
@@ -402,7 +413,7 @@
   }
 
   // Быстрый заказ и корзина используют одни поля, проверку и текст сообщения.
-  function updateOrder(submitting = false) {
+  function updateOrder(submitting = false, blurredField = null) {
     const quick = panel.dataset.view === "quick";
     const items = quick ? new Map([[quickItem.id, quickCount]]) : cart;
     const method = $('[name="method"]:checked', body)?.value;
@@ -415,11 +426,11 @@
 
     let missing = null;
     const address = {};
-    function validate(field, empty) {
-      if (empty && !missing) missing = field;
-      const invalid = empty && (submitting || field.hasAttribute("aria-invalid"));
-      $("#" + field.name + "-error").hidden = !invalid;
-      if (invalid) field.setAttribute("aria-invalid", "true");
+    function validate(field, invalid) {
+      if (invalid && !missing) missing = field;
+      const showError = invalid && (submitting || field === blurredField || field.hasAttribute("aria-invalid"));
+      $("#" + field.name + "-error").hidden = !showError;
+      if (showError) field.setAttribute("aria-invalid", "true");
       else field.removeAttribute("aria-invalid");
     }
     validate($('[name="method"]', body), !method);
@@ -429,7 +440,14 @@
       if (value) address[field.name] = value;
     });
 
-    const text = missing ? "" : messageFor(items, method, address);
+    const phoneField = $("#customer-phone", body);
+    const phone = formatRussianPhone(phoneField.value);
+    const payment = $('[name="payment"]:checked', body)?.value;
+    phoneField.setCustomValidity(phone ? "" : $("#phone-error").textContent);
+    validate(phoneField, !phone);
+    validate($('[name="payment"]', body), !payment);
+
+    const text = missing ? "" : messageFor(items, { method, address, phone, payment });
     const amount = $(".total strong", foot);
     const price = rubles(total(items));
     if (amount.textContent !== price) amount.textContent = price;
@@ -450,13 +468,21 @@
   }
 
   body.addEventListener("change", event => {
-    if (event.target.matches('[name="method"]')) updateOrder();
+    if (event.target.matches('input[type="radio"]')) updateOrder();
   });
   body.addEventListener("input", event => {
-    if (event.target.closest(".address-fields")) updateOrder();
+    if (event.target.closest(".address-fields, .customer-phone")) updateOrder();
+  });
+  body.addEventListener("focusout", event => {
+    if (event.target.id === "customer-phone") updateOrder(false, event.target);
   });
   body.addEventListener("keydown", event => {
-    if (event.key !== "Enter" || event.isComposing || !event.target.matches(".address-fields input")) return;
+    if (event.key !== "Enter" || event.isComposing) return;
+    if (event.target.id === "customer-phone") {
+      event.target.blur();
+      return;
+    }
+    if (!event.target.matches(".address-fields input")) return;
     event.preventDefault();
     const controls = $$(".address-fields input, .address-fields textarea", body);
     controls[controls.indexOf(event.target) + 1]?.focus();
